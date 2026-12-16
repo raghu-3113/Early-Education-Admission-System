@@ -10,7 +10,7 @@ EEAS is a preschool admissions portal with a public website and a staff dashboar
 
 **Academic context** · Industry-guided B.Tech coursework in Artificial Intelligence & Data Science at Sai Spurthi Institute of Technology, JNTU Hyderabad. The team studied, executed and analyzed an externally provided project framework. [Team and acknowledgements](#team-and-acknowledgements)
 
-> **Before running** · The PHP source and interface assets are included. The database schema and initial staff account are missing. [Local setup](#local-setup) explains what a complete demonstration requires.
+> **Before running** · The PHP source and interface assets are included. The original academic archive supplies the database separately in `SQL File/preschooldb.sql`. A Git clone excludes this file. [Local setup](#local-setup) explains what a complete demonstration requires.
 
 [Workflow](#admissions-workflow) · [Architecture](#system-architecture) · [Data model](#data-model) · [Requests](#request-reference) · [Setup](#local-setup) · [Evaluation](#evaluation-and-limitations)
 
@@ -114,7 +114,25 @@ Selected paths from the repository root.
 
 ## Data model
 
-The following map comes from SQL statements in the PHP files. Column names retain their original spelling. Types, indexes, defaults and database-enforced constraints cannot be confirmed without the schema.
+The original SQL export defines six InnoDB tables, each with an auto-incrementing integer primary key. The column names below preserve the spelling used by PHP and the export.
+
+```mermaid
+erDiagram
+    tblteachers o|..o{ tblclasses : teaches
+    tblteachers {
+        int id PK
+        varchar fullName
+    }
+    tblclasses {
+        int id PK
+        int teacherId
+        varchar className
+    }
+```
+
+The diagram shows a logical association. A class can have a null teacher ID, and the export declares no foreign key. Public listings use an inner join, so a class without a matching teacher disappears from those listings.
+
+Both request tables default to a null status, set `postingDate` on insertion and update `updationDate` when a row changes. The visit time is stored as text. The enrollment number is a separate `BIGINT` without a unique index.
 
 | Table | Important fields and behavior |
 | --- | --- |
@@ -154,7 +172,7 @@ Use an isolated local server and fictitious records only. The application handle
    cd Early-Education-Admission-System
    ```
 
-3. Start the database service. Obtain the original schema and sanitized initialization data from the project maintainers. Restore them into `preschooldb` using the database administration tool for your installation. Verify the six tables above, both page entries and a test staff account. **A fresh clone alone cannot complete this step.**
+3. Start the database service. Create an empty database named `preschooldb`. In phpMyAdmin, select that database, choose **Import** and load a sanitized copy of `SQL File/preschooldb.sql` from the original archive. The export includes account and family records. Keep it private and use synthetic replacements for demonstrations. Verify the six tables above, both page entries and a test staff account. **A fresh clone alone cannot complete this step.**
 4. Check the local connection settings against `includes/config.php` and `admin/includes/config.php`. The login page uses the public configuration. Both files specify the connection directly. There is no environment-file loader or dependency installation step for the bundled application. Keep local credentials private.
 5. Allow the PHP process to write to `admin/classpic/` and `admin/teacherspic/` for picture uploads. Start Apache. Public pages load some scripts and styles from external CDNs.
 6. With Apache on port 80 and the default clone folder, open the public site at `http://localhost/Early-Education-Admission-System/` and staff login at `http://localhost/Early-Education-Admission-System/admin/`. Adjust the port if your server uses another one.
