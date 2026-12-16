@@ -1,18 +1,28 @@
 # Early Education Admission System (EEAS)
 
-**From a family's first visit request to a staff member's admission decision.**
+**Preschool visit requests, enrollment applications and staff review in one PHP portal.**
 
 ![PHP](https://img.shields.io/badge/PHP-MySQLi-505989)
 ![MySQL](https://img.shields.io/badge/MySQL-preschooldb-00618A)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-6932BA)
 
-EEAS is a preschool admissions portal with a public website and a staff dashboard. Families can explore classes, request a visit or apply for a program. Staff review each request, record an outcome with a remark and see the updated counts on the dashboard.
+Families can explore classes, request a visit or apply for a program. Staff review each request, record an outcome with a remark and see the updated counts on the dashboard.
 
 **Academic context** · Industry-guided B.Tech coursework in Artificial Intelligence & Data Science at Sai Spurthi Institute of Technology, JNTU Hyderabad. The team studied, executed and analyzed an externally provided project framework. [Team and acknowledgements](#team-and-acknowledgements)
 
 > **Before running** · The PHP source and interface assets are included. The original academic archive supplies the database separately in `SQL File/preschooldb.sql`. A Git clone excludes this file. [Local setup](#local-setup) explains what a complete demonstration requires.
 
 [Workflow](#admissions-workflow) · [Architecture](#system-architecture) · [Data model](#data-model) · [Requests](#request-reference) · [Setup](#local-setup) · [Evaluation](#evaluation-and-limitations)
+
+## Code tour
+
+Follow one application through the system in three steps.
+
+| Step | Source | What to look for |
+| --- | --- | --- |
+| 1 · Submit | [Enrollment form](enrollment.php) | PHP generates a nine-digit reference number and inserts a row into `tblenrollment`. |
+| 2 · Review | [New applications](admin/new-enrollments.php) → [Decision form](admin/enrollment-details.php) | The queue selects pending rows. Staff open a record by its internal ID and save a decision with a remark. |
+| 3 · Count | [Staff dashboard](admin/dashboard.php) | Status queries count the same record under its new outcome. No separate reporting table needs updating. |
 
 ## Problem and objectives
 
